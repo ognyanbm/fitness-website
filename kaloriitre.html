@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Калориен дневник</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+      }
+      .meal-item:hover {
+        background-color: #27272a;
+      }
+    </style>
+  </head>
+  <body class="bg-zinc-950 text-white min-h-screen">
+    <!-- ==================== LOGIN PAGE ==================== -->
+    <div
+      id="login-page"
+      class="min-h-screen flex items-center justify-center bg-zinc-950"
+    >
+      <div class="bg-zinc-900 p-10 rounded-3xl w-full max-w-md">
+        <div class="text-center mb-10">
+          <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-emerald-500/10 text-emerald-400">
+            <i data-lucide="apple" class="h-11 w-11"></i>
+          </div>
+          <h1 id="auth-title" class="text-4xl font-bold">Калориен дневник</h1>
+          <p id="auth-subtitle" class="text-zinc-400 mt-2">Влез, за да продължиш</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-8">
+          <button
+            id="login-tab"
+            onclick="setAuthMode('login')"
+            class="py-3 bg-emerald-500 text-black rounded-2xl font-bold"
+          >
+            Вход
+          </button>
+          <button
+            id="register-tab"
+            onclick="setAuthMode('register')"
+            class="py-3 bg-zinc-800 rounded-2xl font-bold"
+          >
+            Регистрация
+          </button>
+        </div>
+        <div class="space-y-6">
+          <div id="name-field" class="hidden">
+            <label class="block text-zinc-400 mb-2">Име</label>
+            <input
+              id="name"
+              type="text"
+              placeholder="Въведи име"
+              class="w-full bg-zinc-800 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-2"
+              >Имейл</label
+            >
+            <input
+              id="username"
+              type="email"
+              placeholder="Въведи имейл"
+              class="w-full bg-zinc-800 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-2">Парола</label>
+            <input
+              id="password"
+              type="password"
+              placeholder="Въведи парола"
+              class="w-full bg-zinc-800 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <button
+            id="auth-submit"
+            onclick="submitAuth()"
+            class="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-lg rounded-3xl transition"
+          >
+            Влез
+          </button>
+          <p id="auth-switch-text" class="text-center text-zinc-500 text-sm mt-4">
+            Нямаш акаунт?
+            <span
+              onclick="setAuthMode('register')"
+              class="text-emerald-400 cursor-pointer hover:underline"
+              >Регистрирай се</span
+            >
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ГЛАВНО ПРИЛОЖЕНИЕ ==================== -->
+    <div id="main-app" class="hidden">
+      <div class="max-w-6xl mx-auto p-6">
+        <div class="flex justify-between items-center mb-8">
+          <h1 class="text-4xl font-bold flex items-center gap-3">
+            <i data-lucide="apple" class="h-9 w-9 text-emerald-400"></i>
+            Калориен дневник
+          </h1>
+          <div class="flex items-center gap-4">
+            <span id="welcome-user" class="text-emerald-400"></span>
+            <button
+              onclick="logout()"
+              class="px-5 py-2 bg-red-500 hover:bg-red-600 rounded-2xl text-sm font-medium"
+            >
+              Изход
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-8 max-w-6xl">
+          <button
+            id="dashboard-tab"
+            onclick="setAppTab('dashboard')"
+            class="category-box p-4 bg-emerald-500 text-black rounded-2xl text-left min-h-28"
+          >
+            <i data-lucide="layout-dashboard" class="mb-2 h-7 w-7"></i>
+            <span class="block text-lg font-bold">Обзор</span>
+            <span class="block text-sm opacity-80 mt-1">Днес накратко</span>
+          </button>
+          <button
+            id="nutrition-tab"
+            onclick="setAppTab('nutrition')"
+            class="category-box p-4 bg-zinc-800 rounded-2xl text-left min-h-28"
+          >
+            <i data-lucide="utensils" class="mb-2 h-7 w-7"></i>
+            <span class="block text-lg font-bold">Хранене</span>
+            <span class="block text-sm opacity-80 mt-1">Храна, вода, рецепти</span>
+          </button>
+          <button
+            id="activity-tab"
+            onclick="setAppTab('activity')"
+            class="category-box p-4 bg-zinc-800 rounded-2xl text-left min-h-28"
+          >
+            <i data-lucide="activity" class="mb-2 h-7 w-7 text-emerald-400"></i>
+            <span class="block text-lg font-bold">Активност</span>
+            <span class="block text-sm text-zinc-400 mt-1">Движение, стъпки, калории</span>
+          </button>
+          <button
+            id="health-tab"
+            onclick="setAppTab('health')"
+            class="category-box p-4 bg-zinc-800 rounded-2xl text-left min-h-28"
+          >
+            <i data-lucide="heart-pulse" class="mb-2 h-7 w-7 text-rose-400"></i>
+            <span class="block text-lg font-bold">Здраве</span>
+            <span class="block text-sm text-zinc-400 mt-1">Сън и тегло</span>
+          </button>
+          <button
+            id="history-tab"
+            onclick="setAppTab('history')"
+            class="category-box p-4 bg-zinc-800 rounded-2xl text-left min-h-28"
+          >
+            <i data-lucide="calendar-days" class="mb-2 h-7 w-7 text-sky-400"></i>
+            <span class="block text-lg font-bold">История</span>
+            <span class="block text-sm text-zinc-400 mt-1">Последните 7 дни</span>
+          </button>
+          <button
+            id="profile-tab"
+            onclick="setAppTab('profile')"
+            class="category-box p-4 bg-zinc-800 rounded-2xl text-left min-h-28"
+          >
+            <i data-lucide="user-round" class="mb-2 h-7 w-7 text-zinc-300"></i>
+            <span class="block text-lg font-bold">Профил</span>
+            <span class="block text-sm text-zinc-400 mt-1">Калории и лични данни</span>
+          </button>
+        </div>
+
+        <section id="profile-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8 mb-8">
+          <div class="flex justify-between gap-4 items-start mb-6">
+            <div>
+              <h2 class="text-2xl font-semibold">Профил</h2>
+              <p class="text-zinc-400 mt-1">
+                Тук се пазят личните данни за дневните калории.
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="text-zinc-400 text-sm">Текуща цел</p>
+              <p id="profile-current-goal" class="text-3xl font-bold text-emerald-400">0 kcal</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="space-y-6">
+              <div>
+                <label class="block text-zinc-400 mb-2">Пол</label>
+                <div class="flex gap-3">
+                  <button
+                    onclick="selectGender('male')"
+                    id="male-btn"
+                    class="flex-1 py-4 bg-blue-600 rounded-2xl font-medium"
+                  >
+                    <i data-lucide="mars" class="mx-auto mb-2 h-5 w-5"></i>
+                    Мъж
+                  </button>
+                  <button
+                    onclick="selectGender('female')"
+                    id="female-btn"
+                    class="flex-1 py-4 bg-zinc-800 rounded-2xl font-medium"
+                  >
+                    <i data-lucide="venus" class="mx-auto mb-2 h-5 w-5"></i>
+                    Жена
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs text-zinc-400">Възраст</label
+                  ><input
+                    id="age"
+                    type="number"
+                    value="30"
+                    class="w-full bg-zinc-800 rounded-2xl px-4 py-3 text-xl"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-400">Ръст (см)</label
+                  ><input
+                    id="height"
+                    type="number"
+                    value="175"
+                    class="w-full bg-zinc-800 rounded-2xl px-4 py-3 text-xl"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-400">Тегло (кг)</label
+                  ><input
+                    id="weight"
+                    type="number"
+                    value="75"
+                    class="w-full bg-zinc-800 rounded-2xl px-4 py-3 text-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label class="block text-zinc-400 mb-2">Цел</label>
+                <select
+                  id="goal"
+                  class="w-full bg-zinc-800 rounded-2xl px-5 py-4"
+                >
+                  <option value="0">Поддържане</option>
+                  <option value="-300">Отслабване (-300)</option>
+                  <option value="300">Наддаване (+300)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-zinc-400 mb-2"
+                  >Ниво на активност</label
+                >
+                <select
+                  id="activity"
+                  class="w-full bg-zinc-800 rounded-2xl px-5 py-4"
+                >
+                  <option value="1.2">
+                    Седящ начин на живот (офис работа, почти без движение)
+                  </option>
+                  <option value="1.375" selected>
+                    Лека активност (разходки и леко движение през седмицата)
+                  </option>
+                  <option value="1.55">
+                    Умерена активност (редовно движение през седмицата)
+                  </option>
+                  <option value="1.725">
+                    Висока активност (ежедневно движение или тежка физическа работа)
+                  </option>
+                  <option value="1.9">
+                    Много висока активност (много натоварено ежедневие)
+                  </option>
+                </select>
+              </div>
+              <button
+                onclick="calculateCalories()"
+                class="w-full py-6 bg-emerald-500 text-black font-bold text-xl rounded-3xl hover:bg-emerald-600"
+              >
+                Изчисли и запази
+              </button>
+              <div
+                id="result"
+                class="hidden mt-6 p-6 bg-zinc-950 border border-emerald-500 rounded-3xl text-center"
+              >
+                <p class="text-zinc-400">Дневна норма:</p>
+                <p
+                  id="calories-result"
+                  class="text-6xl font-bold text-emerald-400"
+                >
+                  —
+                </p>
+                <p class="text-sm text-zinc-500">kcal / ден</p>
+              </div>
+            </div>
+            <div class="bg-zinc-950 rounded-3xl p-6">
+              <h3 class="font-semibold mb-4">Как се смята</h3>
+              <p class="text-zinc-400 leading-7">
+                Използва се формулата Mifflin-St Jeor според пол, години,
+                височина, тегло и активност. Когато натиснеш
+                <span class="text-emerald-400">Изчисли и запази</span>,
+                резултатът се записва в базата към твоя акаунт.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="dashboard-panel" class="space-y-8">
+            <div id="overview-panel" class="app-panel bg-zinc-900 rounded-3xl p-8">
+              <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+                <div>
+                  <h2 class="text-2xl font-semibold">Днес</h2>
+                  <p class="text-zinc-400 mt-1">Най-важното от дневника на едно място.</p>
+                </div>
+                <button
+                  onclick="setAppTab('profile')"
+                  class="px-5 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-2xl font-bold"
+                >
+                  Профил
+                </button>
+              </div>
+
+              <div
+                id="profile-reminder"
+                class="hidden mb-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5"
+              >
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div>
+                    <h3 class="font-semibold text-amber-300">Попълни профила си</h3>
+                    <p class="text-zinc-300 mt-1">
+                      Въведи години, ръст, тегло и активност, за да имаш точна дневна цел.
+                    </p>
+                  </div>
+                  <button
+                    onclick="setAppTab('profile')"
+                    class="px-5 py-3 bg-amber-400 text-black rounded-2xl font-bold"
+                  >
+                    Към профила
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+                <div class="bg-zinc-950 rounded-2xl p-5">
+                  <div class="flex items-center gap-3 text-zinc-400 mb-3">
+                    <i data-lucide="flame" class="h-5 w-5 text-emerald-400"></i>
+                    Калории
+                  </div>
+                  <p id="summary-calories" class="text-2xl font-bold">0 / 0</p>
+                </div>
+                <div class="bg-zinc-950 rounded-2xl p-5">
+                  <div class="flex items-center gap-3 text-zinc-400 mb-3">
+                    <i data-lucide="droplets" class="h-5 w-5 text-blue-400"></i>
+                    Вода
+                  </div>
+                  <p id="summary-water" class="text-2xl font-bold">0 мл</p>
+                </div>
+                <div class="bg-zinc-950 rounded-2xl p-5">
+                  <div class="flex items-center gap-3 text-zinc-400 mb-3">
+                    <i data-lucide="footprints" class="h-5 w-5 text-amber-400"></i>
+                    Стъпки
+                  </div>
+                  <p id="summary-steps" class="text-2xl font-bold">0</p>
+                </div>
+                <div class="bg-zinc-950 rounded-2xl p-5">
+                  <div class="flex items-center gap-3 text-zinc-400 mb-3">
+                    <i data-lucide="moon" class="h-5 w-5 text-purple-400"></i>
+                    Сън
+                  </div>
+                  <p id="summary-sleep" class="text-2xl font-bold">0 ч</p>
+                </div>
+                <div class="bg-zinc-950 rounded-2xl p-5">
+                  <div class="flex items-center gap-3 text-zinc-400 mb-3">
+                    <i data-lucide="scale" class="h-5 w-5 text-cyan-400"></i>
+                    Тегло
+                  </div>
+                  <p id="summary-weight" class="text-2xl font-bold">— кг</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Water Tracker -->
+            <div id="water-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+              <h3 class="font-semibold mb-4 flex items-center gap-3">
+                <i data-lucide="droplets" class="h-5 w-5 text-blue-400"></i>
+                Вода
+                <span id="water-amount" class="text-blue-400 ml-auto"
+                  >0 мл</span
+                >
+              </h3>
+              <div class="flex gap-3">
+                <button
+                  onclick="addWater(250)"
+                  class="flex-1 bg-blue-900 hover:bg-blue-800 py-4 rounded-2xl"
+                >
+                  +250 мл
+                </button>
+                <button
+                  onclick="addWater(500)"
+                  class="flex-1 bg-blue-900 hover:bg-blue-800 py-4 rounded-2xl"
+                >
+                  +500 мл
+                </button>
+                <button
+                  onclick="addWater(1000)"
+                  class="flex-1 bg-blue-900 hover:bg-blue-800 py-4 rounded-2xl"
+                >
+                  +1 литър
+                </button>
+              </div>
+            </div>
+
+            <!-- Сън -->
+            <div id="sleep-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+              <h3 class="font-semibold mb-4 flex items-center gap-3">
+                <i data-lucide="moon" class="h-5 w-5 text-purple-400"></i>
+                Сън
+                <span id="sleep-amount" class="text-purple-400 ml-auto"
+                  >0 часа</span
+                >
+              </h3>
+              <div class="flex gap-3">
+                <input
+                  id="sleep-hours"
+                  type="number"
+                  step="0.5"
+                  placeholder="Часове сън"
+                  class="flex-1 bg-zinc-800 rounded-2xl px-5 py-4 text-center"
+                />
+                <button
+                  onclick="addSleep()"
+                  class="bg-purple-500 hover:bg-purple-600 text-black px-8 rounded-2xl font-bold"
+                >
+                  Добави
+                </button>
+              </div>
+            </div>
+
+            <!-- Стъпки -->
+            <div id="steps-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+              <h3 class="font-semibold mb-4 flex items-center gap-3">
+                <i data-lucide="footprints" class="h-5 w-5 text-amber-400"></i>
+                Стъпки
+                <span id="steps-amount" class="text-amber-400 ml-auto">0</span>
+              </h3>
+              <div class="flex gap-3">
+                <input
+                  id="steps-input"
+                  type="number"
+                  placeholder="Брой стъпки"
+                  class="flex-1 bg-zinc-800 rounded-2xl px-5 py-4 text-center"
+                />
+                <button
+                  onclick="addSteps()"
+                  class="bg-amber-500 hover:bg-amber-600 text-black px-8 rounded-2xl font-bold"
+                >
+                  Добави
+                </button>
+              </div>
+            </div>
+
+            <!-- Движение с таймер -->
+            <div id="workout-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+              <h3 class="font-semibold mb-4 flex items-center gap-3">
+                <i data-lucide="timer" class="h-5 w-5 text-orange-400"></i>
+                Движение
+                <span id="workout-amount" class="text-orange-400 ml-auto"
+                  >0 мин</span
+                >
+              </h3>
+              <div class="flex gap-3 items-center">
+                <button
+                  onclick="toggleTimer()"
+                  id="timer-btn"
+                  class="bg-orange-500 hover:bg-orange-600 text-black px-8 py-4 rounded-2xl font-bold flex-1"
+                >
+                  Старт
+                </button>
+                <input
+                  id="workout-manual"
+                  type="number"
+                  placeholder="Минути движение"
+                  class="w-36 bg-zinc-800 rounded-2xl px-5 py-4 text-center"
+                />
+                <button
+                  onclick="addManualWorkout()"
+                  class="bg-orange-600 hover:bg-orange-700 px-6 rounded-2xl"
+                >
+                  Добави
+                </button>
+              </div>
+              <p
+                id="timer-display"
+                class="text-center text-2xl font-bold text-orange-400 mt-4"
+              >
+                00:00
+              </p>
+            </div>
+
+            <!-- Тегло -->
+            <div id="weight-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+              <h3 class="font-semibold mb-4 flex items-center gap-3">
+                <i data-lucide="scale" class="h-5 w-5 text-cyan-400"></i>
+                Тегло
+                <span id="weight-amount" class="text-cyan-400 ml-auto"
+                  >— кг</span
+                >
+              </h3>
+              <div class="flex gap-3">
+                <input
+                  id="weight-input"
+                  type="number"
+                  step="0.1"
+                  placeholder="Тегло в кг"
+                  class="flex-1 bg-zinc-800 rounded-2xl px-5 py-4 text-center"
+                />
+                <button
+                  onclick="addWeight()"
+                  class="bg-cyan-500 hover:bg-cyan-600 text-black px-8 rounded-2xl font-bold"
+                >
+                  Добави
+                </button>
+              </div>
+            </div>
+
+            <!-- Изгорени калории -->
+            <div id="burned-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+              <h3 class="font-semibold mb-4 flex items-center gap-3">
+                <i data-lucide="flame" class="h-5 w-5 text-orange-400"></i>
+                Изгорени калории от движение
+              </h3>
+              <div class="flex gap-3">
+                <input
+                  id="burned-cal"
+                  type="number"
+                  placeholder="Калории изгорени"
+                  class="flex-1 bg-zinc-800 rounded-2xl px-5 py-4"
+                />
+                <button
+                  onclick="addBurnedCalories()"
+                  class="bg-orange-500 hover:bg-orange-600 text-black px-8 rounded-2xl font-bold"
+                >
+                  Добави
+                </button>
+              </div>
+              <p id="total-burned" class="text-orange-400 mt-4 text-lg">
+                Изгорени днес: 0 kcal
+              </p>
+            </div>
+
+            <!-- Хранене -->
+            <div id="food-panel" class="app-panel bg-zinc-900 rounded-3xl p-8">
+              <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-semibold">Днешно хранене</h2>
+                <button
+                  onclick="resetDay()"
+                  class="text-red-400 hover:text-red-500"
+                >
+                  Нулирай деня
+                </button>
+              </div>
+              <div class="flex justify-between mb-4">
+                <div id="goal-text" class="text-emerald-400 font-medium">
+                  Цел: 0 kcal
+                </div>
+                <div id="consumed" class="text-4xl font-bold">0 / 0 kcal</div>
+              </div>
+              <div class="h-4 bg-zinc-800 rounded-full mb-8 overflow-hidden">
+                <div
+                  id="progress"
+                  class="h-4 bg-emerald-500 rounded-full w-0 transition-all"
+                ></div>
+              </div>
+              <div class="mb-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+                  <p class="text-zinc-400">Често срещани храни:</p>
+                  <label class="flex items-center gap-3 text-sm text-zinc-400">
+                    Добавяй към
+                    <select
+                      id="quick-meal-type"
+                      class="bg-zinc-800 rounded-2xl px-4 py-2 text-white"
+                    >
+                      <option value="breakfast">Закуска</option>
+                      <option value="lunch">Обяд</option>
+                      <option value="snack">Следобедна закуска</option>
+                      <option value="dinner">Вечеря</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="common-foods" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div id="meals-container" class="space-y-8"></div>
+            </div>
+
+            <!-- Рецепти -->
+            <div id="recipes-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+              <h3 class="font-semibold mb-4 flex items-center gap-3">
+                <i data-lucide="chef-hat" class="h-5 w-5 text-emerald-400"></i>
+                Бързи рецепти с калории
+              </h3>
+              <div id="recipes" class="grid grid-cols-2 gap-3"></div>
+            </div>
+
+        <!-- ==================== АКТИВНОСТ ==================== -->
+        <div id="activity-info-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+          <h3 class="font-semibold mb-4 flex items-center gap-3">
+            <i data-lucide="route" class="h-5 w-5 text-emerald-400"></i>
+            Бързо въвеждане на активност
+          </h3>
+          <p class="text-zinc-400 mb-6">
+            Тук държим само дневното движение: минути, стъпки и изгорени калории.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-zinc-800 p-4 rounded-2xl">
+              <i data-lucide="timer" class="h-6 w-6 text-orange-400 mb-3"></i>
+              <h4 class="font-bold mb-1">Минути движение</h4>
+              <p class="text-sm text-zinc-400">Пусни таймер или добави минутите ръчно.</p>
+            </div>
+            <div class="bg-zinc-800 p-4 rounded-2xl">
+              <i data-lucide="footprints" class="h-6 w-6 text-amber-400 mb-3"></i>
+              <h4 class="font-bold mb-1">Стъпки</h4>
+              <p class="text-sm text-zinc-400">Запиши крачките за деня от телефона или часовника.</p>
+            </div>
+            <div class="bg-zinc-800 p-4 rounded-2xl">
+              <i data-lucide="flame" class="h-6 w-6 text-red-400 mb-3"></i>
+              <h4 class="font-bold mb-1">Изгорени калории</h4>
+              <p class="text-sm text-zinc-400">Добави калориите, които устройството ти показва.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== ИСТОРИЯ ==================== -->
+        <div id="history-panel" class="app-panel hidden bg-zinc-900 rounded-3xl p-8">
+          <h2 class="text-2xl font-semibold mb-6">
+            <i data-lucide="calendar-days" class="inline-block h-5 w-5 text-emerald-400"></i>
+            История — последните 7 дни (Калории)
+          </h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-zinc-950 rounded-2xl p-5">
+              <h3 class="font-semibold mb-4">Калории и цел</h3>
+              <canvas id="calories-chart" height="180"></canvas>
+            </div>
+            <div class="bg-zinc-950 rounded-2xl p-5">
+              <h3 class="font-semibold mb-4">Активност и здраве</h3>
+              <canvas id="activity-chart" height="180"></canvas>
+            </div>
+          </div>
+          <div id="history" class="grid grid-cols-7 gap-4"></div>
+
+          <h2 class="text-2xl font-semibold mt-12 mb-6">
+            <i data-lucide="droplets" class="inline-block h-5 w-5 text-blue-400"></i>
+            История — последните 7 дни (Вода)
+          </h2>
+          <div id="water-history" class="grid grid-cols-7 gap-4"></div>
+
+          <h2 class="text-2xl font-semibold mt-12 mb-6">
+            <i data-lucide="moon" class="inline-block h-5 w-5 text-purple-400"></i>
+            История — последните 7 дни (Сън)
+          </h2>
+          <div id="sleep-history" class="grid grid-cols-7 gap-4"></div>
+
+          <h2 class="text-2xl font-semibold mt-12 mb-6">
+            <i data-lucide="footprints" class="inline-block h-5 w-5 text-amber-400"></i>
+            История — последните 7 дни (Стъпки)
+          </h2>
+          <div id="steps-history" class="grid grid-cols-7 gap-4"></div>
+
+          <h2 class="text-2xl font-semibold mt-12 mb-6">
+            <i data-lucide="timer" class="inline-block h-5 w-5 text-orange-400"></i>
+            История — последните 7 дни (Движение)
+          </h2>
+          <div id="workout-history" class="grid grid-cols-7 gap-4"></div>
+
+          <h2 class="text-2xl font-semibold mt-12 mb-6">
+            <i data-lucide="scale" class="inline-block h-5 w-5 text-cyan-400"></i>
+            История — последните 7 дни (Тегло)
+          </h2>
+          <div id="weight-history" class="grid grid-cols-7 gap-4"></div>
+        </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      // ==================== LOGIN / LOGOUT ====================
+      let authMode = "login";
+      let currentUserEmail = "";
+      let offlineMode = window.location.protocol === "file:";
+      const localAuthKey = "kalorien_dnevnik_local_auth_v1";
+
+      function readLocalAuth() {
+        try {
+          return JSON.parse(localStorage.getItem(localAuthKey)) || {
+            currentEmail: "",
+            users: {},
+          };
+        } catch (_error) {
+          return { currentEmail: "", users: {} };
+        }
+      }
+
+      function writeLocalAuth(data) {
+        localStorage.setItem(localAuthKey, JSON.stringify(data));
+      }
+
+      function normalizeEmail(email) {
+        return String(email || "").trim().toLowerCase();
+      }
+
+      function localApiJson(url, options = {}) {
+        const method = String(options.method || "GET").toUpperCase();
+        const store = readLocalAuth();
+        const body = options.body ? JSON.parse(options.body) : {};
+
+        if (url === "/api/me" && method === "GET") {
+          const user = store.users[store.currentEmail];
+          if (!user) throw new Error("Нужен е вход в акаунт.");
+          return {
+            authenticated: true,
+            email: user.email,
+            name: user.name || user.email,
+          };
+        }
+
+        if (url === "/api/register" && method === "POST") {
+          const email = normalizeEmail(body.email);
+          const name = String(body.name || "").trim();
+          const password = String(body.password || "");
+          if (!name) throw new Error("Въведи име.");
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            throw new Error("Въведи валиден имейл.");
+          }
+          if (password.length < 6) {
+            throw new Error("Паролата трябва да е поне 6 символа.");
+          }
+          if (store.users[email]) {
+            throw new Error("Вече има акаунт с този имейл.");
+          }
+          store.users[email] = { email, name, password, state: {} };
+          store.currentEmail = email;
+          writeLocalAuth(store);
+          return { ok: true, email, name };
+        }
+
+        if (url === "/api/login" && method === "POST") {
+          const email = normalizeEmail(body.email);
+          const password = String(body.password || "");
+          const user = store.users[email];
+          if (!user || user.password !== password) {
+            throw new Error("Грешен имейл или парола.");
+          }
+          store.currentEmail = email;
+          writeLocalAuth(store);
+          return { ok: true, email: user.email, name: user.name || user.email };
+        }
+
+        if (url === "/api/logout" && method === "POST") {
+          store.currentEmail = "";
+          writeLocalAuth(store);
+          return { ok: true };
+        }
+
+        if (url === "/api/state" && method === "GET") {
+          const user = store.users[store.currentEmail];
+          if (!user) throw new Error("Нужен е вход в акаунт.");
+          return user.state || {};
+        }
+
+        if (url === "/api/state" && method === "POST") {
+          const user = store.users[store.currentEmail];
+          if (!user) throw new Error("Нужен е вход в акаунт.");
+          user.state = body;
+          writeLocalAuth(store);
+          return { ok: true };
+        }
+
+        throw new Error("Непознат API адрес.");
+      }
+
+      async function apiJson(url, options = {}) {
+        if (offlineMode) {
+          return localApiJson(url, options);
+        }
+
+        try {
+          const response = await fetch(url, {
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            ...options,
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) {
+            if (data === null && (response.status === 404 || response.status === 405)) {
+              offlineMode = true;
+              return localApiJson(url, options);
+            }
+            throw new Error((data && data.error) || "Възникна грешка.");
+          }
+          if (data === null) {
+            offlineMode = true;
+            return localApiJson(url, options);
+          }
+          return data;
+        } catch (error) {
+          if (error instanceof TypeError) {
+            offlineMode = true;
+            return localApiJson(url, options);
+          }
+          throw error;
+        }
+      }
+
+      function submitAuth() {
+        if (authMode === "register") {
+          register();
+        } else {
+          login();
+        }
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const isRegister = mode === "register";
+        document.getElementById("login-tab").className =
+          "py-3 rounded-2xl font-bold " +
+          (!isRegister ? "bg-emerald-500 text-black" : "bg-zinc-800");
+        document.getElementById("register-tab").className =
+          "py-3 rounded-2xl font-bold " +
+          (isRegister ? "bg-emerald-500 text-black" : "bg-zinc-800");
+        document.getElementById("auth-title").textContent = isRegister
+          ? "Създай акаунт"
+          : "Калориен дневник";
+        document.getElementById("name-field").classList.toggle("hidden", !isRegister);
+        document.getElementById("auth-subtitle").textContent = isRegister
+          ? "Първо направи регистрация с имейл и парола"
+          : "Влез, за да продължиш";
+        document.getElementById("auth-submit").textContent = isRegister
+          ? "Регистрирай се"
+          : "Влез";
+        document.getElementById("auth-switch-text").innerHTML = isRegister
+          ? 'Имаш акаунт? <span onclick="setAuthMode(\'login\')" class="text-emerald-400 cursor-pointer hover:underline">Влез</span>'
+          : 'Нямаш акаунт? <span onclick="setAuthMode(\'register\')" class="text-emerald-400 cursor-pointer hover:underline">Регистрирай се</span>';
+      }
+
+      function setAppTab(tab) {
+        const tabs = [
+          "dashboard",
+          "nutrition",
+          "activity",
+          "health",
+          "history",
+          "profile",
+        ];
+        const panelMap = {
+          dashboard: ["overview-panel"],
+          nutrition: ["food-panel", "recipes-panel", "water-panel"],
+          activity: ["workout-panel", "burned-panel", "steps-panel", "activity-info-panel"],
+          health: ["sleep-panel", "weight-panel"],
+          history: ["history-panel"],
+          profile: ["profile-panel"],
+        };
+        document.querySelectorAll(".app-panel").forEach((panel) => {
+          panel.classList.add("hidden");
+        });
+        panelMap[tab].forEach((id) => {
+          document.getElementById(id)?.classList.remove("hidden");
+        });
+        tabs.forEach((name) => {
+          const button = document.getElementById(`${name}-tab`);
+          if (!button) return;
+          button.className =
+            "category-box p-4 rounded-2xl text-left min-h-28 " +
+            (name === tab ? "bg-emerald-500 text-black" : "bg-zinc-800");
+          button.querySelectorAll("span:last-child").forEach((span) => {
+            span.className =
+              "block text-sm mt-1 " + (name === tab ? "opacity-80" : "text-zinc-400");
+          });
+        });
+      }
+
+      async function login() {
+        const email = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        if (!email || !password) return alert("Въведи имейл и парола!");
+
+        try {
+          const data = await apiJson("/api/login", {
+            method: "POST",
+            body: JSON.stringify({ email, password }),
+          });
+          await startApp(data.email, data.name);
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      async function register() {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        if (!name) return alert("Въведи име!");
+        if (!email || !password) return alert("Въведи имейл и парола!");
+
+        try {
+          const data = await apiJson("/api/register", {
+            method: "POST",
+            body: JSON.stringify({ name, email, password }),
+          });
+          await startApp(data.email, data.name, true);
+          setAppTab("profile");
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      async function startApp(email, name = "", isNewRegistration = false) {
+        currentUserEmail = email;
+        document.getElementById("login-page").classList.add("hidden");
+        document.getElementById("main-app").classList.remove("hidden");
+        document.getElementById("welcome-user").textContent =
+          "Здравей, " + (name || email) + "!";
+        await loadData();
+        if (isNewRegistration) {
+          resetAppState(true);
+        }
+        setAppTab(dailyGoal > 0 ? "dashboard" : "profile");
+        renderAll();
+        bindAutosaveInputs();
+      }
+
+      async function logout() {
+        if (confirm("Искаш ли да излезеш?")) {
+          await apiJson("/api/logout", { method: "POST" }).catch(() => {});
+          document.getElementById("login-page").classList.remove("hidden");
+          document.getElementById("main-app").classList.add("hidden");
+        }
+      }
+
+      // ==================== ПРОМЕНЛИВИ ====================
+      let gender = "male";
+      let dailyGoal = 0;
+      let totalConsumed = 0;
+      let totalBurned = 0;
+      let waterIntake = 0;
+      let sleepHours = 0;
+      let steps = 0;
+      let workoutMinutes = 0;
+      let weight = 0;
+
+      let currentDate = new Date().toISOString().slice(0, 10);
+      let meals = { breakfast: [], lunch: [], snack: [], dinner: [] };
+      let history = {};
+      let timerInterval = null;
+      let timerSeconds = 0;
+      let autosaveTimer = null;
+      let caloriesChart = null;
+      let activityChart = null;
+
+      // ==================== SAVE / LOAD ====================
+      function saveData() {
+        history[currentDate] = {
+          consumed: totalConsumed,
+          goal: dailyGoal,
+          burned: totalBurned,
+          water: waterIntake,
+          sleep: sleepHours,
+          steps: steps,
+          workout: workoutMinutes,
+          weight: weight,
+        };
+        const state = {
+          meals,
+          history,
+          dailyGoal,
+          gender,
+          totalBurned,
+          waterIntake,
+          sleepHours,
+          steps,
+          workoutMinutes,
+          weight,
+          calculator: {
+            age: document.getElementById("age")?.value || "",
+            height: document.getElementById("height")?.value || "",
+            weight: document.getElementById("weight")?.value || "",
+            goal: document.getElementById("goal")?.value || "0",
+            activity: document.getElementById("activity")?.value || "1.375",
+          },
+        };
+        apiJson("/api/state", {
+          method: "POST",
+          body: JSON.stringify(state),
+        }).catch((error) => console.warn("Save failed:", error.message));
+      }
+
+      function resetAppState(clearProfile = false) {
+        gender = "male";
+        dailyGoal = 0;
+        totalConsumed = 0;
+        totalBurned = 0;
+        waterIntake = 0;
+        sleepHours = 0;
+        steps = 0;
+        workoutMinutes = 0;
+        weight = 0;
+        meals = { breakfast: [], lunch: [], snack: [], dinner: [] };
+        history = {};
+        timerSeconds = 0;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        document.getElementById("timer-display").textContent = "00:00";
+        document.getElementById("timer-btn").textContent = "Старт";
+        document.getElementById("sleep-hours").value = "";
+        document.getElementById("steps-input").value = "";
+        document.getElementById("workout-manual").value = "";
+        document.getElementById("weight-input").value = "";
+        document.getElementById("burned-cal").value = "";
+        if (clearProfile) {
+          clearProfileInputs();
+        }
+        selectGender("male");
+        updateGoalDisplays();
+      }
+
+      function clearProfileInputs() {
+        document.getElementById("age").value = "";
+        document.getElementById("height").value = "";
+        document.getElementById("weight").value = "";
+        document.getElementById("goal").value = "0";
+        document.getElementById("activity").value = "1.375";
+      }
+
+      async function loadData() {
+        const data = await apiJson("/api/state");
+        const hasSavedData = Object.keys(data).length > 0;
+        if (!hasSavedData) {
+          resetAppState(true);
+          return;
+        }
+        meals = data.meals || { breakfast: [], lunch: [], snack: [], dinner: [] };
+        history = data.history || {};
+        dailyGoal = data.dailyGoal || 0;
+        gender = data.gender || "male";
+        totalBurned = data.totalBurned || 0;
+        waterIntake = data.waterIntake || 0;
+        sleepHours = data.sleepHours || 0;
+        steps = data.steps || 0;
+        workoutMinutes = data.workoutMinutes || 0;
+        weight = data.weight || 0;
+        if (data.calculator) {
+          Object.entries(data.calculator).forEach(([key, value]) => {
+            const input = document.getElementById(key);
+            if (input) input.value = value;
+          });
+        }
+        document
+          .getElementById("male-btn")
+          .classList.toggle("bg-blue-600", gender === "male");
+        document
+          .getElementById("female-btn")
+          .classList.toggle("bg-blue-600", gender === "female");
+        document
+          .getElementById("male-btn")
+          .classList.toggle("bg-zinc-800", gender !== "male");
+        document
+          .getElementById("female-btn")
+          .classList.toggle("bg-zinc-800", gender !== "female");
+        updateGoalDisplays();
+        recalculateTotalConsumed();
+      }
+
+      function queueSave() {
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(saveData, 350);
+      }
+
+      function bindAutosaveInputs() {
+        ["age", "height", "weight", "goal", "activity"].forEach((id) => {
+          const input = document.getElementById(id);
+          if (input && !input.dataset.autosaveBound) {
+            input.addEventListener("input", queueSave);
+            input.addEventListener("change", queueSave);
+            input.dataset.autosaveBound = "true";
+          }
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          }[char];
+        });
+      }
+
+      function refreshIcons() {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function updateGoalDisplays() {
+        const hasGoal = dailyGoal > 0;
+        document.getElementById("goal-text").textContent = hasGoal
+          ? `Цел: ${dailyGoal} kcal`
+          : "Цел: не е зададена";
+        document.getElementById("profile-current-goal").textContent = hasGoal
+          ? `${dailyGoal} kcal`
+          : "0 kcal";
+        document.getElementById("calories-result").textContent = hasGoal
+          ? dailyGoal
+          : "—";
+        document.getElementById("result").classList.toggle("hidden", !hasGoal);
+      }
+
+      function recalculateTotalConsumed() {
+        totalConsumed = 0;
+        Object.values(meals).forEach((arr) =>
+          arr.forEach((item) => (totalConsumed += Number(item.cal) || 0)),
+        );
+      }
+
+      // ==================== ТВОИТЕ ОРИГИНАЛНИ ФУНКЦИИ ====================
+      function selectGender(g) {
+        gender = g;
+        document
+          .getElementById("male-btn")
+          .classList.toggle("bg-blue-600", g === "male");
+        document
+          .getElementById("female-btn")
+          .classList.toggle("bg-blue-600", g === "female");
+        document
+          .getElementById("male-btn")
+          .classList.toggle("bg-zinc-800", g !== "male");
+        document
+          .getElementById("female-btn")
+          .classList.toggle("bg-zinc-800", g !== "female");
+        saveData();
+      }
+
+      function calculateCalories() {
+        const age = +document.getElementById("age").value;
+        const height = +document.getElementById("height").value;
+        const weight = +document.getElementById("weight").value;
+        const activity = +document.getElementById("activity").value;
+        const goalAdjust = +document.getElementById("goal").value;
+        if (!age || !height || !weight)
+          return alert("Попълни възраст, ръст и тегло!");
+        let bmr =
+          gender === "male"
+            ? 10 * weight + 6.25 * height - 5 * age + 5
+            : 10 * weight + 6.25 * height - 5 * age - 161;
+        dailyGoal = Math.round(bmr * activity + goalAdjust);
+        updateGoalDisplays();
+        saveData();
+        renderAll();
+      }
+
+      function addMeal(type) {
+        const name = document.getElementById(type + "-name").value.trim();
+        const kcalPer100 = parseFloat(document.getElementById(type + "-cal").value);
+        const grams = parseFloat(document.getElementById(type + "-grams").value) || 100;
+        if (!name || !kcalPer100) return alert("Въведи име и калории!");
+        const cal = Math.round((kcalPer100 * grams) / 100);
+        meals[type].push({ name, cal, kcalPer100, grams });
+        totalConsumed += cal;
+        document.getElementById(type + "-name").value = "";
+        document.getElementById(type + "-cal").value = "";
+        document.getElementById(type + "-grams").value = "";
+        saveData();
+        renderAll();
+      }
+
+      function editMeal(type, index) {
+        const item = meals[type][index];
+        const nextName = prompt("Име на храната", item.name);
+        if (!nextName) return;
+        const nextCal = Number(prompt("Калории за записа", item.cal));
+        if (!nextCal || nextCal <= 0) return alert("Въведи валидни калории.");
+        totalConsumed -= Number(item.cal) || 0;
+        meals[type][index] = { ...item, name: nextName.trim(), cal: Math.round(nextCal) };
+        totalConsumed += meals[type][index].cal;
+        saveData();
+        renderAll();
+      }
+
+      function addWater(ml) {
+        waterIntake += ml;
+        saveData();
+        renderAll();
+      }
+
+      function addSleep() {
+        const hours =
+          parseFloat(document.getElementById("sleep-hours").value) || 0;
+        if (hours <= 0) return alert("Въведи часове сън!");
+        sleepHours = hours;
+        document.getElementById("sleep-hours").value = "";
+        saveData();
+        renderAll();
+      }
+
+      function addBurnedCalories() {
+        const cal = parseFloat(document.getElementById("burned-cal").value);
+        if (!cal) return alert("Въведи калории!");
+        totalBurned += cal;
+        document.getElementById("burned-cal").value = "";
+        saveData();
+        renderAll();
+      }
+
+      function deleteMeal(type, index) {
+        totalConsumed -= meals[type][index].cal;
+        meals[type].splice(index, 1);
+        saveData();
+        renderAll();
+      }
+
+      function resetDay() {
+        if (confirm("Нулиране на целия ден?")) {
+          meals = { breakfast: [], lunch: [], snack: [], dinner: [] };
+          totalConsumed = 0;
+          totalBurned = 0;
+          waterIntake = 0;
+          sleepHours = 0;
+          steps = 0;
+          workoutMinutes = 0;
+          weight = 0;
+          saveData();
+          renderAll();
+        }
+      }
+
+      function quickAdd(name, cal) {
+        const type = document.getElementById("quick-meal-type")?.value || "breakfast";
+        meals[type].push({ name, cal });
+        totalConsumed += cal;
+        saveData();
+        renderAll();
+      }
+
+      function renderCommonFoods() {
+        const foods = [
+          { name: "2 яйца", cal: 140 },
+          { name: "Овесена каша 50г", cal: 190 },
+          { name: "Пиле 150г", cal: 250 },
+          { name: "Ориз 200г", cal: 260 },
+          { name: "Банан", cal: 90 },
+          { name: "Протеинов шейк", cal: 120 },
+        ];
+        const container = document.getElementById("common-foods");
+        container.innerHTML = foods
+          .map(
+            (f) => `
+        <button onclick="quickAdd('${f.name}', ${f.cal})" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-2xl text-sm transition">
+            ${f.name} (${f.cal})
+        </button>
+    `,
+          )
+          .join("");
+      }
+
+      function renderMeals() {
+        const container = document.getElementById("meals-container");
+        container.innerHTML = "";
+        const sections = [
+          { key: "breakfast", icon: "sunrise", title: "Закуска" },
+          { key: "lunch", icon: "utensils", title: "Обяд" },
+          { key: "snack", icon: "apple", title: "Следобедна закуска" },
+          { key: "dinner", icon: "moon-star", title: "Вечеря" },
+        ];
+        sections.forEach((s) => {
+          const div = document.createElement("div");
+          div.className = "bg-zinc-950 rounded-3xl p-5";
+          div.innerHTML = `
+            <div class="flex items-center gap-3 mb-4">
+                <i data-lucide="${s.icon}" class="h-6 w-6 text-emerald-400"></i>
+                <h3 class="text-xl font-semibold">${s.title}</h3>
+            </div>
+            <div class="flex gap-2 mb-4">
+                <input id="${s.key}-name" placeholder="Какво яде?" class="flex-1 bg-zinc-800 rounded-2xl px-4 py-3">
+                <input id="${s.key}-cal" type="number" placeholder="kcal/100г" class="w-28 bg-zinc-800 rounded-2xl px-4 py-3 text-center">
+                <input id="${s.key}-grams" type="number" placeholder="г" class="w-20 bg-zinc-800 rounded-2xl px-4 py-3 text-center">
+                <button onclick="addMeal('${s.key}')" class="bg-emerald-500 text-black px-6 rounded-2xl font-bold">Добави</button>
+            </div>
+            <ul id="${s.key}-list" class="space-y-2"></ul>
+        `;
+          container.appendChild(div);
+        });
+        Object.keys(meals).forEach((key) => {
+          const ul = document.getElementById(key + "-list");
+          ul.innerHTML = "";
+          meals[key].forEach((item, i) => {
+            const li = document.createElement("li");
+            li.className =
+              "meal-item bg-zinc-800 px-4 py-3 rounded-2xl flex justify-between items-center";
+            li.innerHTML = `
+                <span>${escapeHtml(item.name)}</span>
+                <div>
+                    <span class="font-medium">${item.cal} kcal</span>
+                    <button onclick="editMeal('${key}', ${i})" class="ml-4 text-emerald-400 hover:text-emerald-500">Редакция</button>
+                    <button onclick="deleteMeal('${key}', ${i})" class="ml-4 text-red-400 hover:text-red-500">✕</button>
+                </div>`;
+            ul.appendChild(li);
+          });
+        });
+      }
+
+      function renderRecipes() {
+        const recipes = [
+          { name: "Пилешко с ориз", cal: 420 },
+          { name: "Овесена каша с банан", cal: 320 },
+          { name: "Салата с авокадо и яйца", cal: 380 },
+          { name: "Протеинови палачинки", cal: 280 },
+        ];
+        const container = document.getElementById("recipes");
+        container.innerHTML = recipes
+          .map(
+            (r) => `
+        <div onclick="quickAdd('${r.name}', ${r.cal})" class="bg-zinc-800 hover:bg-zinc-700 p-4 rounded-2xl cursor-pointer transition">
+            <p class="font-medium">${r.name}</p>
+            <p class="text-emerald-400 text-sm">${r.cal} kcal</p>
+        </div>
+    `,
+          )
+          .join("");
+      }
+
+      function renderHistory() {
+        const container = document.getElementById("history");
+        container.innerHTML = "";
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().slice(0, 10);
+          const day = history[dateStr] || { consumed: 0, goal: 0 };
+          const perc = day.goal
+            ? Math.round((day.consumed / day.goal) * 100)
+            : 0;
+          const div = document.createElement("div");
+          div.className = "bg-zinc-900 rounded-2xl p-3 text-center text-sm";
+          div.innerHTML = `
+            <div class="text-xs text-zinc-400">${dateStr.slice(5)}</div>
+            <div class="font-bold">${day.consumed} / ${day.goal}</div>
+            <div class="h-2 bg-zinc-700 rounded-full mt-2 overflow-hidden">
+                <div class="h-2 bg-emerald-500 rounded-full" style="width: ${perc}%"></div>
+            </div>
+        `;
+          container.appendChild(div);
+        }
+      }
+
+      function renderWaterHistory() {
+        const container = document.getElementById("water-history");
+        container.innerHTML = "";
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().slice(0, 10);
+          const day = history[dateStr] || { water: 0 };
+          const percent = Math.min((day.water / 3000) * 100, 100);
+          const div = document.createElement("div");
+          div.className = "bg-zinc-900 rounded-2xl p-3 text-center text-sm";
+          div.innerHTML = `
+            <div class="text-xs text-zinc-400">${dateStr.slice(5)}</div>
+            <div class="font-bold text-blue-400">${day.water} мл</div>
+            <div class="h-2 bg-zinc-700 rounded-full mt-2 overflow-hidden">
+                <div class="h-2 bg-blue-500 rounded-full" style="width: ${percent}%"></div>
+            </div>
+        `;
+          container.appendChild(div);
+        }
+      }
+
+      function renderSleepHistory() {
+        const container = document.getElementById("sleep-history");
+        container.innerHTML = "";
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().slice(0, 10);
+          const day = history[dateStr] || { sleep: 0 };
+          const percent = Math.min((day.sleep / 8) * 100, 100);
+          const div = document.createElement("div");
+          div.className = "bg-zinc-900 rounded-2xl p-3 text-center text-sm";
+          div.innerHTML = `
+            <div class="text-xs text-zinc-400">${dateStr.slice(5)}</div>
+            <div class="font-bold text-purple-400">${day.sleep} ч</div>
+            <div class="h-2 bg-zinc-700 rounded-full mt-2 overflow-hidden">
+                <div class="h-2 bg-purple-500 rounded-full" style="width: ${percent}%"></div>
+            </div>
+        `;
+          container.appendChild(div);
+        }
+      }
+
+      // ==================== НОВИ ФУНКЦИИ ====================
+      function addSteps() {
+        const s = parseInt(document.getElementById("steps-input").value) || 0;
+        if (s > 0) {
+          steps += s;
+          document.getElementById("steps-input").value = "";
+          saveData();
+          renderAll();
+        }
+      }
+
+      function toggleTimer() {
+        const btn = document.getElementById("timer-btn");
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = "Старт";
+        } else {
+          timerInterval = setInterval(() => {
+            timerSeconds++;
+            const min = Math.floor(timerSeconds / 60);
+            const sec = timerSeconds % 60;
+            document.getElementById("timer-display").textContent =
+              `${min.toString().padStart(2, "0")}:${sec.toString().padStart(2, "0")}`;
+          }, 1000);
+          btn.textContent = "Пауза";
+        }
+      }
+
+      function addManualWorkout() {
+        const min =
+          parseFloat(document.getElementById("workout-manual").value) || 0;
+        if (min > 0) {
+          workoutMinutes += min;
+          document.getElementById("workout-manual").value = "";
+          saveData();
+          renderAll();
+        }
+      }
+
+      function addWeight() {
+        const w =
+          parseFloat(document.getElementById("weight-input").value) || 0;
+        if (w > 0) {
+          weight = w;
+          document.getElementById("weight-input").value = "";
+          saveData();
+          renderAll();
+        }
+      }
+
+      // ==================== НОВИ ИСТОРИИ ====================
+      function renderStepsHistory() {
+        const container = document.getElementById("steps-history");
+        container.innerHTML = "";
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().slice(0, 10);
+          const day = history[dateStr] || { steps: 0 };
+          const percent = Math.min((day.steps / 10000) * 100, 100);
+          const div = document.createElement("div");
+          div.className = "bg-zinc-900 rounded-2xl p-3 text-center text-sm";
+          div.innerHTML = `
+            <div class="text-xs text-zinc-400">${dateStr.slice(5)}</div>
+            <div class="font-bold text-amber-400">${day.steps}</div>
+            <div class="h-2 bg-zinc-700 rounded-full mt-2 overflow-hidden">
+                <div class="h-2 bg-amber-500 rounded-full" style="width: ${percent}%"></div>
+            </div>
+        `;
+          container.appendChild(div);
+        }
+      }
+
+      function renderWorkoutHistory() {
+        const container = document.getElementById("workout-history");
+        container.innerHTML = "";
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().slice(0, 10);
+          const day = history[dateStr] || { workout: 0 };
+          const percent = Math.min((day.workout / 60) * 100, 100);
+          const div = document.createElement("div");
+          div.className = "bg-zinc-900 rounded-2xl p-3 text-center text-sm";
+          div.innerHTML = `
+            <div class="text-xs text-zinc-400">${dateStr.slice(5)}</div>
+            <div class="font-bold text-orange-400">${day.workout} мин</div>
+            <div class="h-2 bg-zinc-700 rounded-full mt-2 overflow-hidden">
+                <div class="h-2 bg-orange-500 rounded-full" style="width: ${percent}%"></div>
+            </div>
+        `;
+          container.appendChild(div);
+        }
+      }
+
+      function renderWeightHistory() {
+        const container = document.getElementById("weight-history");
+        container.innerHTML = "";
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().slice(0, 10);
+          const day = history[dateStr] || { weight: 0 };
+          const div = document.createElement("div");
+          div.className = "bg-zinc-900 rounded-2xl p-3 text-center text-sm";
+          div.innerHTML = `
+            <div class="text-xs text-zinc-400">${dateStr.slice(5)}</div>
+            <div class="font-bold text-cyan-400">${day.weight ? day.weight + " кг" : "—"}</div>
+        `;
+          container.appendChild(div);
+        }
+      }
+
+      function lastSevenDays() {
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          days.push(d.toISOString().slice(0, 10));
+        }
+        return days;
+      }
+
+      function renderCharts() {
+        if (!window.Chart) return;
+        const days = lastSevenDays();
+        const labels = days.map((day) => day.slice(5));
+        const consumed = days.map((day) => history[day]?.consumed || 0);
+        const goals = days.map((day) => history[day]?.goal || dailyGoal || 0);
+        const stepsData = days.map((day) => history[day]?.steps || 0);
+        const sleepData = days.map((day) => history[day]?.sleep || 0);
+
+        if (caloriesChart) caloriesChart.destroy();
+        if (activityChart) activityChart.destroy();
+
+        caloriesChart = new Chart(document.getElementById("calories-chart"), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Приети kcal",
+                data: consumed,
+                borderColor: "#34d399",
+                backgroundColor: "rgba(52, 211, 153, 0.15)",
+                tension: 0.35,
+                fill: true,
+              },
+              {
+                label: "Цел",
+                data: goals,
+                borderColor: "#a1a1aa",
+                borderDash: [6, 6],
+                tension: 0.35,
+              },
+            ],
+          },
+          options: chartOptions(),
+        });
+
+        activityChart = new Chart(document.getElementById("activity-chart"), {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Стъпки",
+                data: stepsData,
+                backgroundColor: "rgba(251, 191, 36, 0.75)",
+                yAxisID: "y",
+              },
+              {
+                label: "Сън",
+                data: sleepData,
+                backgroundColor: "rgba(168, 85, 247, 0.7)",
+                yAxisID: "y1",
+              },
+            ],
+          },
+          options: {
+            ...chartOptions(),
+            scales: {
+              y: { beginAtZero: true, ticks: { color: "#a1a1aa" }, grid: { color: "#27272a" } },
+              y1: {
+                beginAtZero: true,
+                position: "right",
+                ticks: { color: "#a1a1aa" },
+                grid: { drawOnChartArea: false },
+              },
+              x: { ticks: { color: "#a1a1aa" }, grid: { color: "#27272a" } },
+            },
+          },
+        });
+      }
+
+      function chartOptions() {
+        return {
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: "#e4e4e7" } },
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: "#a1a1aa" }, grid: { color: "#27272a" } },
+            x: { ticks: { color: "#a1a1aa" }, grid: { color: "#27272a" } },
+          },
+        };
+      }
+
+      function updateSummary() {
+        document.getElementById("summary-calories").textContent =
+          `${totalConsumed} / ${dailyGoal || 0} kcal`;
+        document.getElementById("summary-water").textContent = `${waterIntake} мл`;
+        document.getElementById("summary-steps").textContent = steps;
+        document.getElementById("summary-sleep").textContent = `${sleepHours} ч`;
+        document.getElementById("summary-weight").textContent = weight
+          ? `${weight} кг`
+          : "— кг";
+        document
+          .getElementById("profile-reminder")
+          .classList.toggle("hidden", dailyGoal > 0);
+      }
+
+      function renderAll() {
+        renderMeals();
+        renderCommonFoods();
+        renderRecipes();
+        renderHistory();
+        renderWaterHistory();
+        renderSleepHistory();
+        renderStepsHistory();
+        renderWorkoutHistory();
+        renderWeightHistory();
+        renderCharts();
+
+        document.getElementById("consumed").innerHTML =
+          `${totalConsumed} <span class="text-zinc-400 text-2xl">/ ${dailyGoal} kcal</span>`;
+        document.getElementById("water-amount").textContent =
+          waterIntake + " мл";
+        document.getElementById("sleep-amount").textContent =
+          sleepHours + " часа";
+        document.getElementById("steps-amount").textContent = steps;
+        document.getElementById("workout-amount").textContent =
+          workoutMinutes + " мин";
+        document.getElementById("weight-amount").textContent = weight
+          ? weight + " кг"
+          : "— кг";
+        document.getElementById("total-burned").textContent =
+          `Изгорени днес: ${totalBurned} kcal`;
+        updateGoalDisplays();
+
+        const percent =
+          dailyGoal > 0 ? Math.min((totalConsumed / dailyGoal) * 100, 100) : 0;
+        document.getElementById("progress").style.width = percent + "%";
+        updateSummary();
+        refreshIcons();
+      }
+
+      // ==================== СТАРТ ====================
+      window.onload = async () => {
+        refreshIcons();
+        try {
+          const me = await apiJson("/api/me");
+          if (me.authenticated) {
+            await startApp(me.email, me.name);
+          }
+        } catch (_error) {
+          document.getElementById("login-page").classList.remove("hidden");
+          document.getElementById("main-app").classList.add("hidden");
+        }
+      };
+    </script>
+  </body>
+</html>

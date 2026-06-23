@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Личен калориен дневник с регистрация, профил, дневна цел, храна, вода, активност и история."
+    />
+    <title>Калориен дневник</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Калориен дневник">
+          <span class="brand-mark">К</span>
+          <span>Калориен дневник</span>
+        </a>
+        <nav class="top-actions" aria-label="Основна навигация">
+          <a class="pill-link" href="#overview">Какво пази</a>
+          <a class="pill-link" href="kaloriitre.html">Вход</a>
+          <a class="primary-nav" href="kaloriitre.html">Регистрация</a>
+        </nav>
+      </header>
+
+      <section class="hero landing-hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Личен профил + дневна цел</p>
+          <h1 id="hero-title">Следи калориите си чисто.</h1>
+          <p class="lead">
+            Регистрираш се, попълваш ръст, години, тегло и активност.
+            Приложението смята дневната ти цел и пази храната, водата,
+            стъпките, съня и историята към твоя профил.
+          </p>
+          <div class="hero-buttons">
+            <a class="primary-button" href="kaloriitre.html">Отвори приложението</a>
+            <a class="secondary-button" href="kaloriitre.html">Създай профил</a>
+          </div>
+        </div>
+
+        <aside class="dashboard-preview" aria-label="Преглед на приложението">
+          <div class="preview-top">
+            <span class="status-dot"></span>
+            <span>Днес</span>
+            <strong>2 240 kcal</strong>
+          </div>
+          <div class="calorie-ring" aria-hidden="true">
+            <span>74%</span>
+          </div>
+          <div class="preview-grid">
+            <div class="preview-tile">
+              <i data-lucide="utensils"></i>
+              <span>Храна</span>
+              <strong>1 660</strong>
+            </div>
+            <div class="preview-tile">
+              <i data-lucide="glass-water"></i>
+              <span>Вода</span>
+              <strong>1.8 л</strong>
+            </div>
+            <div class="preview-tile">
+              <i data-lucide="footprints"></i>
+              <span>Стъпки</span>
+              <strong>8 420</strong>
+            </div>
+            <div class="preview-tile">
+              <i data-lucide="moon"></i>
+              <span>Сън</span>
+              <strong>7.5 ч</strong>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="trust-strip" aria-label="Основни функции">
+        <div>
+          <span>Профил</span>
+          <strong>Ръст, тегло, години, активност</strong>
+        </div>
+        <div>
+          <span>Цел</span>
+          <strong>Автоматични калории на ден</strong>
+        </div>
+        <div>
+          <span>База данни</span>
+          <strong>Пази регистрация и въведени стойности</strong>
+        </div>
+      </section>
+
+      <section id="overview" class="feature-section" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <p class="eyebrow">Подредено по категории</p>
+          <h2 id="overview-title">Всичко важно е на отделни екрани.</h2>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <i data-lucide="user-round"></i>
+            <h3>Профил</h3>
+            <p>Попълваш данните си веднъж и после ги виждаш в отделен профил.</p>
+          </article>
+          <article class="feature-card">
+            <i data-lucide="salad"></i>
+            <h3>Хранене</h3>
+            <p>Добавяш храна с грамаж и калории на 100 г, без всичко да отива в закуска.</p>
+          </article>
+          <article class="feature-card">
+            <i data-lucide="activity"></i>
+            <h3>Активност</h3>
+            <p>Следиш движение, изгорени калории и дневен прогрес на едно място.</p>
+          </article>
+          <article class="feature-card">
+            <i data-lucide="line-chart"></i>
+            <h3>История</h3>
+            <p>Виждаш въведените дни, графики и напредък без да губиш старите записи.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    </script>
+  </body>
+</html>
